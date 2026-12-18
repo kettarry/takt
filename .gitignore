@@ -1,0 +1,27 @@
+# Build products and developer environments
+/Native/out/
+/dist/
+.venv/
+__pycache__/
+*.py[cod]
+*.dll
+*.exe
+*.rmskin
+*.zip
+*.log
+*.pdb
+*.obj
+*.o
+.vs/
+.vscode/
+.idea/
+
+# Machine-specific Rainmeter state and local captures
+/Rainmeter/
+/Backups/
+/Live-QA/
+Rainmeter.ini
+Rainmeter.data
+Rainmeter.stats
+Thumbs.db
+.DS_Store

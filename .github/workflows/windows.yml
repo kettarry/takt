@@ -1,0 +1,53 @@
+name: Windows package
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and verify both plugins
+    runs-on: windows-2025
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      TAKT_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14.9'
+      - name: Install pinned dependencies
+        shell: pwsh
+        run: |
+          $kit = Get-Content Native/toolchain.lock.json -Raw | ConvertFrom-Json
+          $archive = Join-Path $env:RUNNER_TEMP 'llvm-mingw.zip'
+          Invoke-WebRequest -Uri $kit.url -OutFile $archive
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash -ne $kit.sha256) {
+            throw 'Unexpected LLVM-MinGW checksum'
+          }
+          Expand-Archive -LiteralPath $archive -DestinationPath "$HOME/Tools"
+          python -m pip install --only-binary=:all: -r requirements.txt
+      - name: Build the native plugins, package and run offline tests
+        shell: cmd
+        run: |
+          python Native/build.py || exit /b 1
+          python package.py || exit /b 1
+          python verify.py || exit /b 1
+          git diff --exit-code || exit /b 1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          name: Takt-Glass
+          path: |
+            dist/*.rmskin
+            LICENSE
+            notices/
+          if-no-files-found: error

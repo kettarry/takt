@@ -1,0 +1,99 @@
+"""Offline release and synthetic grid contracts."""
+import configparser
+import hashlib
+from itertools import combinations
+import re
+import sys
+import unittest
+import zipfile
+
+import package as p
+
+sys.path.insert(0, str(p.HERE / 'Glass/qa/cpu'))
+from test_ms import feed, fixture
+
+
+class Acceptance(unittest.TestCase):
+    def test_release(self):
+        path = p.HERE / 'dist/Takt-Glass-0.1.0-alpha.2.rmskin'
+        self.assertEqual(p.OUT, path)
+        blob = path.read_bytes()
+        p.verify(blob)
+        self.assertEqual(hashlib.sha256(blob).hexdigest(),
+                         'be17ef76c22e72f28653ff9e70f8468ca219c20cfe1c1cd9cd50da5fb7c7d7a3')
+        with zipfile.ZipFile(path) as archive:
+            self.assertEqual(archive.namelist(), list(p.sources()))
+            for name, source in p.source_paths().items():
+                self.assertEqual(archive.read(name), source.read_bytes(), name)
+
+    def test_policy(self):
+        for name, data in p.sources().items():
+            if not name.startswith('Skins/'):
+                continue
+            text = data.decode('utf-16' if data.startswith(b'\xff\xfe') else 'ascii')
+            self.assertNotRegex(text, r'(?i)demo|fixture|replay|https?:|os\.execute|\bio\.|loadfile|require\(|dofile|runcommand|webparser|recorded|!write|снимок')
+            self.assertFalse(set(re.findall(r'(?im)^Plugin=(\S+)', text)) - {'Takt', 'UsageMonitor', 'PingPlugin'})
+
+    def test_grid(self):
+        files = p.sources()
+        rows = [('CPU', 'Clock'), ('GPU', 'Network'), ('Memory', 'Processes'), ('Disks', 'Cooling')]
+        for width, heights in [(256, (276, 282, 228, 254)), (224, (248, 256, 216, 224))]:
+            boxes = {}
+            y = 0
+            for row, expected in zip(rows, heights, strict=True):
+                for column, name in enumerate(row):
+                    cfg = configparser.ConfigParser(interpolation=None, strict=False)
+                    cfg.read_string(files[f'Skins/Takt/Glass/{name}/{name}-{width}.ini'].decode('utf-16'))
+                    if name == 'Cooling':
+                        cfg.read_string(files[p.RES + f'Cooling{width}.inc'].decode('utf-16'))
+                    rm = cfg['Rainmeter']
+                    w = int(rm.get('SkinWidth') or cfg['Glass']['W'])
+                    h = rm.get('SkinHeight') or cfg['Glass']['H']
+                    # Synthetic maximum for this grid: two disks, loop visible.
+                    if name == 'Disks':
+                        a, b = re.fullmatch(r'\((\d+)\+#Count#\*(\d+)\)', h).groups()
+                        h = int(a) + 2 * int(b)
+                    if name == 'Cooling':
+                        a, b = re.fullmatch(r'\((\d+)\+(\d+)\*#ShowLoop#\)', h).groups()
+                        h = int(a) + int(b)
+                    self.assertEqual((w, int(h)), (width, expected), name)
+                    boxes[name] = (column * (width + 10), y, w, int(h))
+                y += expected + 10
+            self.assertEqual(set(boxes), set(p.WIDGETS))
+            self.check_boxes(boxes)
+            self.check_transitions(width, heights[0], boxes)
+
+    def check_boxes(self, boxes):
+        for a, b in combinations(boxes, 2):
+            x, y, w, h = boxes[a]
+            u, v, s, t = boxes[b]
+            self.assertTrue(x + w <= u or u + s <= x or y + h <= v or v + t <= y, (a, b))
+
+    def check_transitions(self, width, height, boxes):
+        cpu = fixture('CPU', width)
+        checks = 0
+
+        def check():
+            nonlocal checks
+            for key in ('Glass', 'Bars', 'Plot'):
+                meter = cpu.o[key]
+                size = int(meter.W or width), int(meter.H)
+                self.check_boxes(boxes | {'CPU': (0, 0, *size)})
+                self.assertEqual(size, (width, height), key)
+            checks += 1
+
+        for step, count in enumerate((16, 128, 17, 32, 0, 16), 1):
+            time = step * 5
+            feed(cpu, time, 100, 99999, 99999, (['P:100', 'E:-'] * 64)[:count])
+            check()
+            pages = (count + 15) // 16
+            for index in range(pages):
+                self.assertEqual(cpu.o.Range.Text, f'{index + 1}/{pages}')
+                for _ in range(2):
+                    cpu.g.Toggle()
+                    check()
+                cpu.g.Page(1)
+                check()
+            cpu.tick(time + 4)
+            check()
+        self.assertEqual(checks, 54)
