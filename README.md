@@ -42,6 +42,8 @@ The following files are under `Takt/@Resources/Glass/` in your Rainmeter skins f
 
 **Cooling does not read all-in-one (AIO) liquid coolers.** Coolant temperature, pump and fan speeds, controller channels, motherboard temperature, and VRM temperature show dashes. A dash means no reading, not zero.
 
+Use **64-bit Rainmeter** for per-core readings and HWiNFO data in the `CPU` widget. The 32-bit plugin does not provide these readings.
+
 CPU package temperature (DTS), package power, average effective clock speed, and drive temperatures require matching sensors in HWiNFO64's Gadget export.
 
 The `GPU` widget and the GPU temperature in `Cooling` require NVIDIA's NVML library to detect exactly one GPU. Takt does not report GPU hot spot temperature or fan RPM.
