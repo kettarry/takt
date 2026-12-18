@@ -1,4 +1,6 @@
 import unittest,configparser
+import locale
+import sys
 from pathlib import Path
 here=Path(__file__).resolve().parent
 from lupa.lua51 import LuaRuntime
@@ -37,6 +39,25 @@ class Test(unittest.TestCase):
     def test_text(self):
         g=context();g.put('CPU1','[!Refresh]#@#%1%TEST_VARIABLE%\n'+('я'*200),2);g.Update()
         self.assertNotRegex(g.o.Name1.ToolTipText,r'[\[\]#%\n]');self.assertIn('я'*200,g.o.Name1.ToolTipText)
+    def test_process_name_code_pages(self):
+        pages = ('.1252', '.1251', 'C') if sys.platform == 'win32' else ('C',)
+        previous = locale.setlocale(locale.LC_CTYPE)
+        try:
+            for code_page in pages:
+                with self.subTest(code_page=code_page):
+                    locale.setlocale(locale.LC_CTYPE, code_page)
+                    g = context(256)
+                    name = 'Тест_я_Ё_€_🧭'
+                    controls = ''.join(map(chr, range(32))) + '\x7f'
+                    g.put('CPU1', name + controls, 24)
+                    g.Update()
+                    self.assertEqual(g.o.Name1.Text, name + ' ' * len(controls))
+                    g.put('Snapshot', '100|24|-|1,10,24,0,-,' + name)
+                    g.Update()
+                    self.assertEqual(g.o.Name1.ToolTipText, name + ' · PID 1')
+        finally:
+            locale.setlocale(locale.LC_CTYPE, previous)
+
     def test_geometry(self):
         fonts=[]
         for w in [400,320]:

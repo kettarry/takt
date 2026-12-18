@@ -20,7 +20,7 @@ class Acceptance(unittest.TestCase):
         blob = path.read_bytes()
         p.verify(blob)
         self.assertEqual(hashlib.sha256(blob).hexdigest(),
-                         'b53ff8ab0087227ad24f01ac5b622f7bee45a18aec7934d431b814dc1e5d5da4')
+                         'be17ef76c22e72f28653ff9e70f8468ca219c20cfe1c1cd9cd50da5fb7c7d7a3')
         with zipfile.ZipFile(path) as archive:
             self.assertEqual(archive.namelist(), list(p.sources()))
             for name, source in p.source_paths().items():

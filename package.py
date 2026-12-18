@@ -159,7 +159,7 @@ def check_skin(files):
     if seen != set(text):
         raise ValueError('orphan resource')
     # Freeze all source bytes, including bindings and settings, for this alpha.
-    if h.hexdigest() != 'e6762058f0456f572027afe57c3e92372f458f175814e1f84ca7be5b6727f749':
+    if h.hexdigest() != 'c8baa0f5ac06328c344e47d5e619a1b8b016da1b93ae94e10b97d90952ab8782':
         raise ValueError('unreviewed skin snapshot')
 
 

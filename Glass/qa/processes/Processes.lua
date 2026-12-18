@@ -5,7 +5,8 @@ local function set(m,k,v) SKIN:Bang('!SetOption',m,k,v) end
 local function valid(n) return n and n>=0 and n<math.huge end
 local function real(s) return s and s:find('%S') and s:lower()~='idle' and s:lower()~='_total' end
 local function safe(s)
-    return (s:gsub('%c',' '):gsub('#','＃'):gsub('%%','％'):gsub('%[','［'):gsub('%]','］'):gsub('"','″'))
+    -- Lua 5.1's locale-dependent %c can split multibyte names. Strip ASCII controls only.
+    return (s:gsub('[%z\1-\31\127]',' '):gsub('#','＃'):gsub('%%','％'):gsub('%[','［'):gsub('%]','］'):gsub('"','″'))
 end
 local function grouped()
     local rows,seen={},{}
