@@ -6,3 +6,7 @@ updates:
       - /.github/actions/shared-ci
     schedule:
       interval: weekly
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly

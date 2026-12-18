@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.zip binary
+*.rmskin binary
+# Rainmeter uses UTF-16LE with BOM and CRLF. Preserve packaged bytes.
+*.ini binary
+*.inc -text
+Glass/Skins/**/*.lua binary
