@@ -69,14 +69,14 @@ class Glass(unittest.TestCase):
         self.assertEqual(blob[-16:], struct.pack('<QB7s',len(blob)-16,0,b'RMSKIN'))
         with zipfile.ZipFile(io.BytesIO(blob)) as z:
             self.assertIsNone(z.testzip())
-            self.assertEqual(len(z.namelist()),56)
+            self.assertEqual(len(z.namelist()),60)
             self.assertTrue(all(i.flag_bits==2048 and i.compress_type==8 for i in z.infolist()))
             self.assertEqual(z.read('RMSKIN.ini').decode('utf-16').splitlines(),
-                ['[rmskin]', 'Name=Takt Glass', 'Author=Takt', 'Version=0.1.0-alpha.2', 'MinimumRainmeter=5.0.0'])
+                ['[rmskin]', 'Name=Takt Glass', 'Author=Takt', 'Version=0.1.0', 'MinimumRainmeter=5.0.0'])
             self.assertEqual({n for n in z.namelist() if n.endswith('.ini') and '/' in n},
                 {f'Skins/Takt/Glass/{w}/{w}-{s}.ini' for w in 'Clock CPU GPU Processes Network Disks Memory Cooling'.split() for s in (224,256,320,400)})
             for n in z.namelist():
-                if n.startswith('Skins/') and not n.endswith(tuple(p.OVER)):
+                if n.startswith('Skins/') and n not in p.LICENSES and not n.endswith(tuple(p.OVER)):
                     self.assertEqual(z.read(n),(p.HERE/'Glass'/n).read_bytes())
             for n,src in p.OVER.items():
                 self.assertEqual(z.read(p.RES+n),(p.HERE/'Native'/src).read_bytes())

@@ -23,7 +23,7 @@ function Initialize()
 end
 local function dial(i,name,x,n,unit,color)
     local y,r,b=118,62,8
-    if w==256 then y,r,b=77,40.5,5 elseif w==224 then y,r,b=68,35,4 end
+    if w==256 then y,r,b=69,35,4 elseif w==224 then y,r,b=68,35,4 end
     set(name,'Text',(n and round(n) or '—')..(w<320 and '' or ' ')..unit)
     local stroke=' | Fill Color 00000000 | StrokeWidth '..b..' | Stroke Color '..color
     local function num(v) return (tostring(v):gsub(',','.')) end
@@ -66,7 +66,7 @@ local function plot(now,d)
         local v=history[t]
         if v then
             local x=pad+round((t-now+60)*(w-2*pad)/60)
-            local y=w==256 and 272-round(v*.20) or w==224 and 248-round(v*.16) or 438-round(v*.32)
+            local y=w==256 and 242-round(v*.16) or w==224 and 248-round(v*.16) or 438-round(v*.32)
             index=index+1
             local s=px and fmt('Line %d,%d,%d,%d | StrokeWidth 2 | Stroke Color ',px,py,x,y) or fmt('Ellipse %d,%d,1 | StrokeWidth 0 | Fill Color ',x,y)
             shape('Plot',index,s..ice)
@@ -106,7 +106,7 @@ function Update()
             memory=gb(d.used)..' / '..gb(d.total)..' ГБ'
         end
         set('MemoryLabel','Text',#memory-#' ГБ'>(w==224 and 10 or 12) and 'VRAM' or 'VRAM · занято')
-        x,y,h=pad+6,w==256 and 146 or 131,7
+        x,y,h=pad+6,w==256 and 129 or 131,7
     end
     set('Memory','Text',memory)
     local len=d.used and math.max(1,round((w-2*x)*d.used/d.total))

@@ -6,7 +6,7 @@ here=Path(__file__).resolve().parent
 root=here.parents[1]/'Skins/Takt'
 out=root/'Glass/Network'
 (root/'@Resources/Glass/Network/Network.lua').write_text((here/'Network.lua').read_text('utf8'),'utf-16')
-for w,h,a,ph,b1,b2,panel in [(256,282,12,30,113,195,203),(224,256,9,26,102,175,179)]:
+for w,h,a,ph,b1,b2,panel in [(256,250,12,24,98,167,173),(224,256,9,26,102,175,179)]:
     c=ConfigParser(interpolation=None); c.optionxform=str
     c.read(out/'Network-320.ini',encoding='utf-16')
     r=w-a; span=r-a
@@ -24,7 +24,7 @@ for w,h,a,ph,b1,b2,panel in [(256,282,12,30,113,195,203),(224,256,9,26,102,175,1
     move('Title',a,header_y,15)
     move('Adapter',r,header_y)
     c['Adapter'].update(W=str(span-142),H='20')
-    for side,base,rate in [('In',b1,50 if w==256 else 46),('Out',b2,132 if w==256 else 119)]:
+    for side,base,rate in [('In',b1,45 if w==256 else 46),('Out',b2,114 if w==256 else 119)]:
         shapes.extend(f'Line {a},{y},{r},{y} | Stroke Color FFFFFF30' for y in (base-ph,base-ph//2,base))
         shapes.extend(f'Line {x},{base-ph},{x},{base} | Stroke Color FFFFFF30' for x in [a+i*span//4 for i in range(1,4)])
         move(side+'Label',a,rate+2);move(side+'Rate',r,rate,20)

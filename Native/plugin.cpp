@@ -343,6 +343,8 @@ double diskUpdate(Measure& m) noexcept {
     m.value[0]=0;
     AcquireSRWLockShared(&disks.lock);
     auto row=volumes.rows[letter];auto tick=volumes.tick;
+    disk::Inventory inventory;
+    if(field==disk::Thermal)inventory=volumes.inventory;
     ReleaseSRWLockShared(&disks.lock);
     if(!tick || GetTickCount64()-tick>=3000)row={};
     double n=-1;
@@ -354,7 +356,7 @@ double diskUpdate(Measure& m) noexcept {
             AcquireSRWLockShared(&gadget.lock);
             auto cache=gadget.sensors;
             ReleaseSRWLockShared(&gadget.lock);
-            n=row.thermal(cache,takt::vsb::wallTime(),GetTickCount64());
+            n=row.thermal(cache,takt::vsb::wallTime(),GetTickCount64(),inventory);
         }
     }
     if(n>=0){m.value[0]=wchar_t(L'A'+letter);m.value[1]=L':';m.value[2]=0;}
@@ -391,7 +393,7 @@ EXPORT void __cdecl Reload(void* data,void* rm,double* maxValue) noexcept {
         m->next=listeners;listeners=m;
         ReleaseSRWLockExclusive(&pages.lock);
     }
-    if(c==&cpu || args.field==disk::Thermal) m->watching=subscribe(&gadget);
+    if(c==&cpu || (c==&gpu && !cooling) || args.field==disk::Thermal) m->watching=subscribe(&gadget);
 }
 EXPORT double __cdecl Update(void* data) noexcept {
     auto m=static_cast<Measure*>(data);
@@ -410,7 +412,9 @@ EXPORT double __cdecl Update(void* data) noexcept {
         AcquireSRWLockShared(&gadget.lock);
         auto cache=gadget.sensors;
         ReleaseSRWLockShared(&gadget.lock);
-        takt::vsb::merge(m->value,cache.current(takt::vsb::wallTime(),GetTickCount64()));
+        auto fields=cache.current(takt::vsb::wallTime(),GetTickCount64());
+        if(c==&gpu)takt::vsb::mergeGpu(m->value,fields);
+        else takt::vsb::merge(m->value,fields);
     }
     return m->value[0] ? 1 : 0;
 }

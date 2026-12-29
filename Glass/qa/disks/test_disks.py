@@ -24,11 +24,13 @@ class Disks(unittest.TestCase):
 
     def test_capacity(self):
         self.g.Update()
-        self.assertEqual(self.o.Space1.Text,'25 / 100 ГБ')
-        self.assertIn('0,0,70,12',self.o.Bar1.Shape)
+        self.assertEqual(self.o.Space1.Text,'75 / 100 ГБ')
+        self.assertIn('0,0,210,12',self.o.Bar1.Shape)
         for f in (0,100):
             self.d.Free1=f*G; self.g.Update()
-            self.assertEqual(self.o.Space1.Text,f'{f} / 100 ГБ')
+            self.assertEqual(self.o.Space1.Text,f'{100-f} / 100 ГБ')
+            self.assertEqual(self.o.Bar1.Hidden,'1' if f==100 else '0')
+            if not f:self.assertIn('0,0,280,12',self.o.Bar1.Shape)
         for f in (None,-1,101*G,float('nan')):
             self.d.Free1=f; self.g.Update()
             self.assertEqual(self.o.Space1.Text,'— / — ГБ'); self.assertEqual(self.o.Bar1.Hidden,'1')
@@ -59,7 +61,7 @@ class Disks(unittest.TestCase):
         self.assertEqual(self.o.Letter3.Text,'W:'); self.assertEqual(self.o.Space3.Text,'— / — ГБ')
         self.assertEqual(self.o.Temp1.Text,'— °C'); self.assertEqual(self.o.Media.Text,'—')
         self.d.Kind3=4; self.d.Free3=0; self.d.Total3=500*G; self.g.Update()
-        self.assertEqual(self.o.Space3.Text,'0 / 500 ГБ')
+        self.assertEqual(self.o.Space3.Text,'500 / 500 ГБ')
         self.d.Kind3=1; self.g.Update(); self.assertEqual(self.o.Space3.Text,'— / — ГБ')
         self.d.Thermal1=36; self.d.SSD1=1; self.g.names.Thermal1='W:'; self.g.Update()
         self.assertEqual(self.o.Temp1.Text,'— °C')
@@ -81,6 +83,8 @@ class Disks(unittest.TestCase):
         self.assertEqual((self.v.Count,self.v.Volume1,self.v.Volume2),('2','C:','D:'))
         self.v.Count=n
         for i in '123':
+            self.assertEqual(c['Caption'+i]['Text'],'Занято')
+            self.assertIn('занятое',c['Space'+i]['ToolTipText'])
             for k in ['Kind','Free','Total']:
                 m=c[k+i]; self.assertEqual((m['Measure'],m['Drive'],m['Disabled']),('FreeDiskSpace','#Volume'+i+'#',f'(#Count# < {i})'))
             self.assertEqual(c['Total'+i]['Total'],'1'); self.assertEqual(c['Kind'+i]['Type'],'1')
@@ -101,11 +105,11 @@ class Disks(unittest.TestCase):
         self.g.Update()
         for i in '12':
             r=sample['rows'][self.v['Volume'+i]]
-            self.assertEqual(self.o['Space'+i].Text,f"{round(r['Free']/G)} / {round(r['Total']/G)} ГБ")
+            self.assertEqual(self.o['Space'+i].Text,f"{round((r['Total']-r['Free'])/G)} / {round(r['Total']/G)} ГБ")
         return c
 
     def test_windows(self):
-        for w in [400,320]: self.replay(w)
+        for w in [400,320,256,224]: self.replay(w)
 
     def test_layout(self):
         for n in (1,2,3):

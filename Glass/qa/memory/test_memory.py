@@ -114,7 +114,7 @@ class Memory(unittest.TestCase):
                 self.assertEqual(self.o[k].Text,('%.1f ГБ'%(raw/G)).replace('.',','))
 
     def test_compact(self):
-        for w,h,a,base,dy,bar,pt in [(256,228,12,216,30,91,19.5),(224,216,9,205,26,85,17.25)]:
+        for w,h,a,base,dy,bar,pt in [(256,250,12,238,43,91,19.5),(224,216,9,205,26,85,17.25)]:
             with self.subTest(w=w):
                 c=ini(w)
                 self.assertIn('Glass',c.sections())

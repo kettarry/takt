@@ -2,6 +2,7 @@ name: Windows package
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
 
@@ -42,12 +43,59 @@ jobs:
           python package.py || exit /b 1
           python verify.py || exit /b 1
           git diff --exit-code || exit /b 1
+      - name: Prepare the verified installer and release notes
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag=v$(python -c 'import package; print(package.VERSION)' | tr -d '\r')
+          test -s "docs/releases/$tag.md"
+          test "$(wc -c < "docs/releases/$tag.md")" -ge 200
+          if [[ $GITHUB_REF_TYPE == tag && $GITHUB_REF_NAME != "$tag" ]]; then
+            echo 'Tag does not match the installer version' >&2
+            exit 1
+          fi
+          cp "docs/releases/$tag.md" dist/notes.md
+          cd dist
+          sha256sum Takt-Glass.rmskin > Takt-Glass.rmskin.sha256
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref_type == 'tag')
         with:
           name: Takt-Glass
           path: |
-            dist/*.rmskin
-            LICENSE
-            notices/
+            dist/Takt-Glass.rmskin
+            dist/Takt-Glass.rmskin.sha256
+            dist/notes.md
           if-no-files-found: error
+
+  release:
+    name: Publish the Rainmeter installer
+    needs: build
+    if: github.event_name == 'push' && github.ref_type == 'tag' && github.repository == 'kettarry/takt'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: Takt-Glass
+      - name: Check the release commit and installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha)" = "$GITHUB_SHA"
+          test "$(wc -c < notes.md)" -ge 200
+          sha256sum -c Takt-Glass.rmskin.sha256
+      - uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
+        with:
+          name: Takt Glass ${{ github.ref_name }}
+          body_path: notes.md
+          prerelease: false
+          make_latest: 'true'
+          overwrite_files: false
+          fail_on_unmatched_files: true
+          files: |
+            Takt-Glass.rmskin
+            Takt-Glass.rmskin.sha256

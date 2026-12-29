@@ -17,7 +17,7 @@ def layout(w,h,base,pad,focus,panel,micro,channels,port,thermal):
     ref=configparser.ConfigParser(interpolation=None)
     ref.read(native/'Cooling-320.inc',encoding='utf-16')
     delta=h-base
-    def pos(y): return f'({y-delta}+{delta}*#ShowLoop#)'
+    def pos(y): return str(y) if not delta else f'({y-delta}+{delta}*#ShowLoop#)'
     loop='(1-#ShowLoop#)'
     white='F6F8FB'; sub='CBD4DE'; ice='9CE3F2'
     right=w-pad; mid=w//2+2; inner=pad+6
@@ -65,8 +65,11 @@ def layout(w,h,base,pad,focus,panel,micro,channels,port,thermal):
             opts={'InlineSetting':'Size | 10.5','InlinePattern':r'^\d{5}$'} if show else {}
             text(k,'%1',x,port+19 if show else pos(rule+28),width,17 if show else 14,'Center',600,white if show else sub,show,**opts)
     save(RES/f'Cooling{w}.inc',''.join(out))
-    save(SKIN/f'Cooling-{w}.ini',(SKIN/'Cooling-320.ini').read_text('utf-16').replace('Cooling320.inc',f'Cooling{w}.inc'))
+    skin=(SKIN/'Cooling-320.ini').read_text('utf-16').replace('Cooling320.inc',f'Cooling{w}.inc')
+    if w==256:
+        skin=skin.replace('DynamicWindowSize=1',f'DynamicWindowSize=0\nSkinWidth={w}\nSkinHeight={h}')
+    save(SKIN/f'Cooling-{w}.ini',skin)
 
 if __name__=='__main__':
-    layout(256,254,96,12,(47,70,24),(93,180),106,127,146,196)
+    layout(256,250,250,12,(47,70,24),(93,180),106,127,146,194)
     layout(224,224,86,9,(38,58,20),(73,160),86,106,126,171)

@@ -22,7 +22,7 @@ class Design(unittest.TestCase):
                 if name=='Network':self.assertEqual((c['DayNote'].getint('X'),c['DayNote'].getint('Y')),(a+40,y))
                 if name=='Clock':self.assertEqual(c['Sec'].getfloat('FontSize'),15 if w==256 else 13.5)
                 if name=='Memory':
-                    top,bottom=(186,216) if w==256 else (179,205)
+                    top,bottom=(195,238) if w==256 else (179,205)
                     for i,pos in [(36,top),(38,bottom)]:
                         self.assertEqual(c['Glass'][f'Shape{i}'].split(' |')[0],f'Line {a},{pos},{w-a},{pos}')
                 if name=='Processes':

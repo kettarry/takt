@@ -4,7 +4,7 @@ from draw import render
 
 class Compact(unittest.TestCase):
     def test_sizes(self):
-        for w,h in [(256,282),(224,256)]:
+        for w,h in [(256,250),(224,256)]:
             with self.subTest(width=w):
                 n=net.Network(); n.setUp(); old=n.config(320); c=n.config(w)
                 for name in ('Probe','Logic','InBits','OutBits','Alias','Status','Guid'):

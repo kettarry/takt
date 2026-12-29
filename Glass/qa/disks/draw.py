@@ -4,6 +4,8 @@ from PIL import Image,ImageDraw,ImageFont
 def render(c,o,n):
     def num(x):
         x=x.replace('#Count#',str(n))
+        choice=re.fullmatch(r'\((\d+)=3\?(\d+):(\d+)\)',x)
+        if choice: return int(choice[2] if int(choice[1])==3 else choice[3])
         m=re.fullmatch(r'\((\d+)\+(\d+)\*(\d+)\)',x)
         return int(m[1])+int(m[2])*int(m[3]) if m else int(x)
     w,h=map(num,[c['Rainmeter'][k] for k in ('SkinWidth','SkinHeight')])

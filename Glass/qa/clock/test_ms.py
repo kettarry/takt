@@ -35,7 +35,7 @@ class Compact(unittest.TestCase):
             self.assertGreater(state(w,1)['Power'].getint('X'),typical)
 
     def test_six_weeks(self):
-        for w,h,size in [(256,276,31.5),(224,248,27)]:
+        for w,h,size in [(256,250,31.5),(224,248,27)]:
             with self.subTest(w=w):
                 self.assertTrue((base.root/f'Glass/Clock/Clock-{w}.ini').exists(),w)
                 p=state(w,1234*86400+82800)

@@ -20,12 +20,12 @@ class Compact(unittest.TestCase):
     def test_passive(self):
         ref=passive(320)
         ref.read(native/'Cooling-320.inc',encoding='utf-16')
-        for w,h,off,size in [(256,254,96,18),(224,224,86,15)]:
+        for w,h,off,size in [(256,250,250,18),(224,224,86,15)]:
             with self.subTest(w=w):
                 self.assertTrue((SKIN/f'Cooling-{w}.ini').exists(),w)
                 p=passive(w)
                 self.assertEqual(load(w)['Glass'],p['Glass'])
-                self.assertEqual(p['Glass']['H'],f'({off}+{h-off}*#ShowLoop#)')
+                self.assertEqual(p['Glass']['H'],str(h) if w==256 else f'({off}+{h-off}*#ShowLoop#)')
                 self.assertEqual(p['Glass'].getint('W'),w)
                 self.assertEqual(p['TextOff']['Text'],'СЖО скрыта')
                 self.assertEqual(p['TextPump'].getfloat('FontSize'),size)

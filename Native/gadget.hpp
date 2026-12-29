@@ -31,13 +31,23 @@ inline Product normalize(Text s){
     return out;
 }
 struct Fields {
-    struct Drive { Product product; Reading value; } drives[64]{};
+    struct Drive { Product full,product; Reading value; } drives[64]{};
     unsigned count{};
-    Reading drive(const Product& product) const {
-        for(unsigned i=0;i<count;++i)if(drives[i].product==product)return drives[i].value;
-        return {};
+    template<class Inventory> Reading drive(const Product& product,const Inventory& inventory) const {
+        if(!product)return {};
+        const Drive* found=nullptr;
+        for(unsigned i=0;i<count;++i){
+            const auto& d=drives[i];
+            // A parenthesized suffix may be part of a Windows SKU, not a token.
+            if(d.full!=product && (d.product!=product || inventory.contains(d.full)))continue;
+            if(found)return {};
+            found=&d;
+        }
+        return found?found->value:Reading{};
     }
     Reading dts,enhanced,power,clock;
+    Product gpuModel{};
+    Reading hotSpot,meanRpm;
     unsigned nd{},ne{},np{},nc{};
     Reading temperature(Choice which=Choice::Auto) const {
         if(which==Choice::Auto && nd+ne==1) which=nd?Choice::Dts:Choice::Enhanced;
@@ -74,14 +84,69 @@ inline Reading parse(const Row& r,Text expected,double limit){
     if(p.ec!=std::errc{} || p.ptr!=end || n>limit) return {};
     return n;
 }
+inline Text gpuName(Text group){
+    if(group.starts_with(L"dGPU [#"))group.remove_prefix(1);
+    if(!group.starts_with(L"GPU [#"))return {};
+    group.remove_prefix(6);
+    auto end=group.find_first_not_of(L"0123456789");
+    if(!end || end==Text::npos || !group.substr(end).starts_with(L"]: NVIDIA "))return {};
+    group.remove_prefix(end+3);
+    return group.substr(0,group.find(L": "));
+}
+// Only one exported NVIDIA group can augment the single NVML adapter.
+// Fan percentages can share an RPM label, but are never tachometers.
+inline void bindGraphics(const Rows& rows,Fields& f){
+    Text selected;
+    Reading hot;
+    unsigned hotCount=0,mask=0,count=0;
+    bool invalid=false;
+    double sum=0;
+    for(auto& [id,r]:rows){
+        auto group=trim(r.sensor);
+        if(gpuName(group).empty())continue;
+        if(!selected.empty() && group!=selected)return;
+        selected=group;
+        auto label=trim(r.label);
+        if(label==L"GPU Hot Spot Temperature"){
+            ++hotCount;
+            hot=parse(r,L"°C",200);
+        }
+        if(!label.starts_with(L"GPU Fan"))continue;
+        auto unit=trim(r.unit);
+        if(unit==L"%" || (unit.empty() && trim(r.value).ends_with(L'%')))continue;
+        auto suffix=trim(label.substr(7));
+        if(!suffix.empty()){
+            if(suffix.starts_with(L'#'))suffix.remove_prefix(1);
+            if(suffix.size()!=1 || suffix.front()<L'1' || suffix.front()>L'9'){
+                invalid=true;continue;
+            }
+        }
+        auto rpm=parse(r,L"RPM",99999);
+        unsigned bit=1u<<(suffix.empty()?0:suffix.front()-L'1');
+        if(!rpm || (mask&bit)){invalid=true;continue;}
+        mask|=bit;
+        ++count;
+        sum+=*rpm;
+    }
+    f.gpuModel=normalize(gpuName(selected));
+    if(hotCount==1)f.hotSpot=hot;
+    if(count && !invalid && mask==(1u<<count)-1)f.meanRpm=sum/count;
+}
 inline Fields bindRows(const Rows& rows){
     Fields f;
+    bindGraphics(rows,f);
     Text groups[64]{};bool seen[64]{},overflow=false;
     for(auto& [index,r]:rows){
         Text group=trim(r.sensor),label=trim(r.label);
         if(group.starts_with(smart)) {
             group.remove_prefix(smart.size());
             auto name=group;
+            // Gadget can append both an opaque token and a volume tag.
+            // Windows extents, not this presentation suffix, select the disk.
+            if(name.size()>5 && name.ends_with(L":]") && name.substr(name.size()-5,2)==L" [" &&
+               name[name.size()-3]>=L'A' && name[name.size()-3]<=L'Z')
+                name.remove_suffix(5);
+            auto full=normalize(name);
             auto pos=name.rfind(L" (");
             if(pos!=Text::npos && name.ends_with(L')')){
                 auto tail=name.substr(pos+2,name.size()-pos-3);
@@ -93,11 +158,10 @@ inline Fields bindRows(const Rows& rows){
             auto product=normalize(name);
             if(!product)continue;
             unsigned i=0;
-            while(i<f.count && f.drives[i].product!=product)++i;
+            while(i<f.count && groups[i]!=group)++i;
             if(i==64){overflow=true;continue;}
             auto& d=f.drives[i];
-            if(i==f.count){++f.count;groups[i]=group;d.product=product;}
-            if(groups[i]!=group){seen[i]=true;d.value.reset();}
+            if(i==f.count){++f.count;groups[i]=group;d.full=full;d.product=product;}
             if(label==L"Drive Temperature"){
                 d.value=seen[i]?Reading{}:parse(r,L"°C",150);
                 seen[i]=true;

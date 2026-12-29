@@ -37,7 +37,9 @@ struct Key {
             std::wstring id(name+6,len-6);
             if(id.find_first_not_of(L"0123456789")!=Text::npos) continue;
             auto sensor=get(name);
-            if(!trim(sensor).starts_with(L"CPU [#0]: ") && !trim(sensor).starts_with(L"ЦП [#0]: ") && !trim(sensor).starts_with(smart)) continue;
+            auto group=trim(sensor);
+            if(!group.starts_with(L"CPU [#0]: ") && !group.starts_with(L"ЦП [#0]: ") &&
+               !group.starts_with(smart) && gpuName(group).empty()) continue;
             rows[id]={std::move(sensor),get(L"Label"+id),get(L"ValueRaw"+id),get(L"Value"+id),get(L"Unit"+id)};
         }
         return consistent(before,info(),rows);
@@ -55,12 +57,11 @@ public:
         return tracker.observe(e,wallTime(),GetTickCount64());
     } catch(...) {tracker={};return {};}
 };
-// CPU profile: DTS only. Never substitute Enhanced temperature, even alone.
-template<size_t N> void merge(std::array<wchar_t,N>& frame,const Fields& f) noexcept {
-    auto start=wcsstr(frame.data(),L"|-|-|-|");
-    if(!start) return;
+template<size_t N> void replaceFields(std::array<wchar_t,N>& frame,wchar_t* start,
+                                    std::initializer_list<Reading> values) noexcept {
     wchar_t replacement[100];auto out=replacement;
-    for(auto n:{f.temperature(Choice::Dts),f.clock,f.power}){
+    for(auto n:values){
+        if(out-replacement>67)return;
         *out++=L'|';
         char buf[32];
         if(!n){*out++=L'-';continue;}
@@ -68,11 +69,28 @@ template<size_t N> void merge(std::array<wchar_t,N>& frame,const Fields& f) noex
         if(p.ec!=std::errc{}) {*out++=L'-';continue;}
         for(auto it=buf;it!=p.ptr;++it) *out++=*it;
     }
-    auto tail=start+6;
+    auto tail=start+2*values.size();
     auto count=wcslen(tail)+1;
     auto length=out-replacement;
     if((start-frame.data())+length+count>N) return;
     std::memmove(start+length,tail,count*sizeof(wchar_t));
     std::copy(replacement,out,start);
+}
+// CPU profile: DTS only. Never substitute Enhanced temperature, even alone.
+template<size_t N> void merge(std::array<wchar_t,N>& frame,const Fields& f) noexcept {
+    if(auto start=wcsstr(frame.data(),L"|-|-|-|"))
+        replaceFields(frame,start,{f.temperature(Choice::Dts),f.clock,f.power});
+}
+template<size_t N> void mergeGpu(std::array<wchar_t,N>& frame,const Fields& f) noexcept {
+    Text line(frame.data());
+    if(!f.gpuModel || !line.ends_with(L"|-|-"))return;
+    auto model=line;
+    for(int i=0;i<2;++i){
+        auto end=model.find(L'|');
+        if(end==Text::npos)return;
+        model.remove_prefix(end+1);
+    }
+    if(normalize(model.substr(0,model.find(L'|')))!=f.gpuModel)return;
+    replaceFields(frame,frame.data()+line.size()-4,{f.hotSpot,f.meanRpm});
 }
 }

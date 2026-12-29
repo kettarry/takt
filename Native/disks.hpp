@@ -92,6 +92,10 @@ struct Inventory {
         }
         return inv;
     }
+    bool contains(const vsb::Product& product) const {
+        for(unsigned i=0;i<count;i++)if(disks[i].product==product)return true;
+        return false;
+    }
     Identity match(DWORD number) const {
         if(number==MAXDWORD)return {};
         Identity result;
@@ -124,13 +128,13 @@ public:
 enum Field {Idle,Read,Write,Verified,Thermal,SSD,Invalid};
 struct Row {
     double io[3]{-1,-1,-1};bool ssd{};vsb::Product product{};vsb::Time after{};
-    double thermal(const vsb::Cache& cache,vsb::Time wall,vsb::Time tick)const {
+    double thermal(const vsb::Cache& cache,vsb::Time wall,vsb::Time tick,const Inventory& inventory)const {
         if(!product || cache.write<=after)return -1;
-        return cache.current(wall,tick).drive(product).value_or(-1);
+        return cache.current(wall,tick).drive(product,inventory).value_or(-1);
     }
     bool verified()const{return io[0]>=0 && io[1]>=0 && io[2]>=0;}
 };
-struct Frame {std::array<Row,26> rows{};ULONGLONG tick{};};
+struct Frame {std::array<Row,26> rows{};ULONGLONG tick{};Inventory inventory{};};
 using Mask=unsigned;
 inline bool covers(const Topology& links,const std::array<DWORD,26>& ids,Mask mask){
     for(unsigned i=0;i<ids.size();++i)
@@ -151,6 +155,7 @@ public:
         Frame frame;frame.tick=GetTickCount64();
         auto links=topology();
         auto& inv=inventory.get(links,frame.tick,Inventory::scan);
+        frame.inventory=inv;
         if(!query && PdhOpenQueryW(nullptr,0,&query))query=nullptr;
         constexpr LPCWSTR names[]={L"% Idle Time",L"Disk Read Bytes/sec",L"Disk Write Bytes/sec"};
         std::array<DWORD,26> ids{};

@@ -27,7 +27,7 @@ def feed(n,t,v,clock=4900,power=136,cores=None):
 
 class Small(unittest.TestCase):
     def test_all_counts_and_loss(self):
-        for w,h,top in ((224,248,109),(256,276,125)):
+        for w,h,top in ((224,248,109),(256,250,110)):
             c=config('CPU',w);n=fixture('CPU',w)
             self.assertEqual(c['Rainmeter']['DynamicWindowSize'],'0')
             def bounds():
@@ -66,7 +66,7 @@ class Small(unittest.TestCase):
                 self.assertTrue(all('00000000' in v for k,v in n.o.Bars.items() if k.startswith('Shape')))
 
     def test_fixed_grid(self):
-        for w,h in ((256,276),(224,248)):
+        for w,h in ((256,250),(224,248)):
             with self.subTest(w=w):
                 n=fixture('CPU',w);feed(n,1,100);n.g.Toggle()
                 self.assertEqual(int(n.o.Glass.H),h)
@@ -79,7 +79,7 @@ class Small(unittest.TestCase):
                 self.assertIn('FFFFFF26',n.o.Bars.Shape)
 
     def test_compact_mixed(self):
-        for w,h in ((256,276),(224,248)):
+        for w,h in ((256,250),(224,248)):
             for kinds in ('P'*6+'E'*10,'PEN'*5+'N','N'*16,'P'*8+'E'*8):
                 n=fixture('CPU',w);feed(n,1,25,cores=[k+':25' for k in kinds])
                 self.assertEqual(int(n.o.Glass.H),h)
@@ -121,7 +121,7 @@ class Small(unittest.TestCase):
                 n.g.Page(-1); n.g.Toggle();self.assertEqual(n.o.Cell1.Text,' ')
 
     def test_gpu_panel(self):
-        for w,y in ((224,131),(256,146)):
+        for w,y in ((224,131),(256,129)):
             n=fixture('GPU',w);feed(n,1,75)
             self.assertIn(f',{y},',n.o.Bar.Shape)
             self.assertEqual((n.o.Hot.Text,n.o.Fans.Text),('75 °C','7425 об/мин'))
@@ -131,7 +131,7 @@ class Small(unittest.TestCase):
 
     def test_sizes(self):
         for kind in ('CPU','GPU'):
-            for w,h,x,y,pt in [(256,276 if kind=='CPU' else 282,66,77,22.5),(224,248 if kind=='CPU' else 256,57,68,19.5)]:
+            for w,h,x,y,pt in [(256,250,66,69,19.5),(224,248 if kind=='CPU' else 256,57,68,19.5)]:
                 with self.subTest(kind=kind,w=w):
                     c=config(kind,w);n=fixture(kind,w);feed(n,1,80)
                     self.assertEqual(int(c['Rainmeter']['SkinWidth']),w)
@@ -152,7 +152,7 @@ class Small(unittest.TestCase):
 
     def test_updates(self):
         for kind in ('CPU','GPU'):
-            for w,x,y,r in [(256,66,77,40.5),(224,57,68,35)]:
+            for w,x,y,r in [(256,66,69,35),(224,57,68,35)]:
                 n=fixture(kind,w)
                 for t,v in enumerate((0,50,51,75,99,100,0),1):
                     feed(n,t,v,4900+t*10,t)
@@ -160,6 +160,7 @@ class Small(unittest.TestCase):
                     for key,cx in [('Shape',x),('Shape2',w-x)]:
                         s=n.o.Rings[key].split(' |')[0]
                         if not v:self.assertTrue(s.startswith('Rectangle'));continue
+                        self.assertIn('StrokeWidth 4 |',n.o.Rings[key])
                         shape,args=s.split();a=list(map(float,args.split(',')))
                         if v==100:self.assertEqual((shape,a),('Ellipse',[cx,y,r]));continue
                         self.assertEqual((shape,a[:2],a[4:]),('Arc',[cx,y-r],[r,r,0,0,int(v>50),0]))

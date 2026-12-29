@@ -36,6 +36,6 @@ inline std::string serialize(const Frame& f) {
     if (f.used && f.total && *f.total>0 && *f.total<=16777216 && *f.used>=0 && *f.used<=*f.total) {
         append(f.used,16777216); append(f.total,16777216);
     } else s+="|-|-";
-    return s+"|-|-"; // no independent Hot Spot or confirmed tachometers
+    return s+"|-|-"; // Optional Gadget channels join at Update, not in NVML.
 }
 }

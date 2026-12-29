@@ -46,5 +46,5 @@ def build(w,h,p,line,gap):
 
 
 if __name__=='__main__':
-    build(256,228,12,16,7)
+    build(256,250,12,16,11)
     build(224,216,9,15,6)

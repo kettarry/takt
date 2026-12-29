@@ -11,21 +11,25 @@ import struct
 import zipfile
 
 HERE = Path(__file__).resolve().parent
-OUT = HERE / 'dist' / 'Takt-Glass-0.1.0-alpha.2.rmskin'
+VERSION = '0.1.0'
+OUT = HERE / 'dist' / 'Takt-Glass.rmskin'
 RES = 'Skins/Takt/@Resources/Glass/'
-META = ('[rmskin]\r\nName=Takt Glass\r\nAuthor=Takt\r\nVersion=0.1.0-alpha.2\r\n'
+LICENSES = {RES+'Licenses/'+Path(src).name: src for src in (
+    'LICENSE', 'notices/COPYING.MinGW-w64-runtime.txt',
+    'notices/COPYING.winpthreads.txt', 'notices/LLVM.txt')}
+META = (f'[rmskin]\r\nName=Takt Glass\r\nAuthor=Takt\r\nVersion={VERSION}\r\n'
         'MinimumRainmeter=5.0.0\r\n').encode('utf-16')
 OVER = {'CPU/Snapshot.inc':'CPU-Snapshot.inc', 'GPU/Snapshot.inc':'Snapshot.inc',
         'Processes/Snapshot.inc':'Processes-Snapshot.inc', 'Network/Daily.inc':'Network-Daily.inc',
         'Disks/Sources.inc':'Disks-Sources.inc', 'Memory/PageFile.inc':'Memory-PageFile.inc',
         **{f'Cooling{x}.inc':f'Cooling-{x}.inc' for x in ('Provider','320','400')}}
 WIDGETS = 'Clock CPU GPU Processes Network Disks Memory Cooling'.split()
-DLL = {'Plugins/32bit/Takt.dll': ('i686',0x14c,0x10b,'e532710918ce7f990da2dd7eaa8eae24e752566b0658aab3f33394aa07656b95'),
-       'Plugins/64bit/Takt.dll': ('x86_64',0x8664,0x20b,'7c43c6eca347b0987843264b89804b153101cb1241da3adec16d916bb32f47d6')}
+DLL = {'Plugins/32bit/Takt.dll': ('i686',0x14c,0x10b,'dcc1ec1fc714ed11014fc10b161f3327f4fa2a3d6121c6e0b52b110dac83cc13'),
+       'Plugins/64bit/Takt.dll': ('x86_64',0x8664,0x20b,'fb8473001491fcd3fba0b1310ad875fed051a6c97db1e266274e37f5cedea377')}
 
 
 def source_paths():
-    paths = {}
+    paths = dict(LICENSES)
     for w in WIDGETS:
         for width in (224,256,320,400):
             name = f'Skins/Takt/Glass/{w}/{w}-{width}.ini'
@@ -120,6 +124,10 @@ def check_skin(files):
             continue
         data = files[n]
         h.update(n.encode()+hashlib.sha256(data).digest())
+        if n in LICENSES:
+            if data != (HERE / LICENSES[n]).read_bytes():
+                raise ValueError('license mismatch: '+n)
+            continue
         t = data.decode('utf-16' if data.startswith(b'\xff\xfe') else 'ascii')
         if (re.search(r'(?im)^\s*(?:load|loadtype|onrefreshAction)\s*=|[a-z]:[\\/]|'
                       r'[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}|\x00',t)
@@ -158,8 +166,8 @@ def check_skin(files):
                 raise ValueError('widget: '+n)
     if seen != set(text):
         raise ValueError('orphan resource')
-    # Freeze all source bytes, including bindings and settings, for this alpha.
-    if h.hexdigest() != 'c8baa0f5ac06328c344e47d5e619a1b8b016da1b93ae94e10b97d90952ab8782':
+    # Freeze all source bytes, including bindings and settings, for this release.
+    if h.hexdigest() != '4d2ee13b3b49aca2deab0a8f61e80eff5376e40ae6d1a8fc3ef7b9ad745ca2da':
         raise ValueError('unreviewed skin snapshot')
 
 

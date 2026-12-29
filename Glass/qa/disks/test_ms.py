@@ -4,7 +4,7 @@ from draw import render
 
 class Compact(unittest.TestCase):
     def test_sizes(self):
-        for w,h,step in [(256,254,103),(224,224,94)]:
+        for w,h,step in [(256,250,0),(224,224,94)]:
             with self.subTest(width=w):
                 for n in (1,2,3):
                     m=disk.Disks();m.setUp();c=m.load(w,n)
@@ -20,7 +20,8 @@ class Compact(unittest.TestCase):
                             self.assertEqual((int(s['X']),int(s['Y']),s['StringAlign']),(x,y,align),key)
                         glass={**c['Glass'],**dict(m.o.Glass or {})}
                         self.assertEqual((glass['W'],glass['H']),(str(w),c['Rainmeter']['SkinHeight']))
-                        self.assertIn('свободное',c['Space1']['ToolTipText'])
+                        self.assertIn('занятое',m.o.Space1.ToolTipText)
+                        self.assertIn('занятое',c['Bar1']['ToolTipText'])
                         self.assertIn('МБ/с',m.o.Reading1.ToolTipText)
                         self.assertEqual('МБ/с' in m.o.Media.Text,w==224)
                         if j==0:self.assertIn('99999',m.o.Writing1.ToolTipText)
