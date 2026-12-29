@@ -45,19 +45,20 @@ local function row(i,width)
     set('Letter'..i,'Text',valid and drive or '—')
     local f,t=number('Free'..i),number('Total'..i)
     local ok=valid and number('Kind'..i)==4 and t and t>0 and f and f<=t and SKIN:GetMeasure('Free'..i):GetMaxValue()==t
-    local space=ok and gb(f)..' / '..gb(t)..' ГБ' or '— / — ГБ'
+    local used=ok and t-f
+    local space=ok and gb(used)..' / '..gb(t)..' ГБ' or '— / — ГБ'
     if width then
-        set('Space'..i,'ToolTipText','Полоса показывает свободное место. '..space)
+        set('Space'..i,'ToolTipText','Полоса показывает занятое место. '..space)
         if ok and t>=99999.5*2^30 then
             local divisor,unit=2^40,'ТБ'
             if t>=99999.5*divisor then divisor,unit=2^50,'ПБ' end
-            space=fmt(f/divisor)..' / '..fmt(t/divisor)..' '..unit
+            space=fmt(used/divisor)..' / '..fmt(t/divisor)..' '..unit
         end
     end
     set('Space'..i,'Text',space)
-    set('Bar'..i,'Hidden',ok and f>0 and 0 or 1)
-    if ok and f>0 then
-        local w=math.max(1,math.floor(f/t*tonumber(SKIN:GetVariable('Span'))+0.5))
+    set('Bar'..i,'Hidden',ok and used>0 and 0 or 1)
+    if ok and used>0 then
+        local w=math.max(1,math.floor(used/t*tonumber(SKIN:GetVariable('Span'))+0.5))
         set('Bar'..i,'Shape','Rectangle 0,0,'..w..','..(width and 7 or 12)..','..math.min(4,math.floor(w/2))..' | Fill Color 9CE3F2 | StrokeWidth 0')
     end
     -- UsageMonitor exposes no PDH status. Never trust a bare zero.

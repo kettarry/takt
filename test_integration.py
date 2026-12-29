@@ -14,13 +14,31 @@ from test_ms import feed, fixture
 
 
 class Acceptance(unittest.TestCase):
+    def test_install(self):
+        version = re.search(r'(?m)^Version=([^\r\n]+)', p.META.decode('utf-16'))[1]
+        tag = 'v' + version
+        self.assertRegex(version, r'^\d+\.\d+\.\d+$')
+        self.assertEqual(p.OUT.name, 'Takt-Glass.rmskin')
+        intro = (p.HERE / 'README.md').read_text('utf-8').split('## Widget folders')[0]
+        url = f'https://github.com/kettarry/takt/releases/latest/download/{p.OUT.name}'
+        self.assertIn(f']({url})', intro.split('<img')[0])
+        self.assertNotRegex(intro, r'(?i)artifact|/actions/|dist/|unzip')
+        notes = (p.HERE / f'docs/releases/{tag}.md').read_text('utf-8').strip()
+        self.assertGreaterEqual(len(notes.encode()), 200)
+        self.assertIn(p.OUT.name, notes)
+        with zipfile.ZipFile(p.OUT) as archive:
+            self.assertIn('Skins/Takt/Glass/CPU/CPU-256.ini', archive.namelist())
+            self.assertIn('CPU-256.ini', intro)
+            for path in [p.HERE / 'LICENSE', *(p.HERE / 'notices').glob('*.txt')]:
+                self.assertEqual(archive.read(p.RES + 'Licenses/' + path.name), path.read_bytes())
+
     def test_release(self):
-        path = p.HERE / 'dist/Takt-Glass-0.1.0-alpha.3.rmskin'
+        path = p.HERE / 'dist/Takt-Glass.rmskin'
         self.assertEqual(p.OUT, path)
         blob = path.read_bytes()
         p.verify(blob)
         self.assertEqual(hashlib.sha256(blob).hexdigest(),
-                         '5a4d8f4fd345164ee734fbf7c799c155aa17ad5a68e14089f9735f7734815283')
+                         '527627231aac3b4c32bcb0bdf974940010e1aa1486207fd1a1ebbe1605aa9e13')
         with zipfile.ZipFile(path) as archive:
             self.assertEqual(archive.namelist(), list(p.sources()))
             for name, source in p.source_paths().items():
@@ -28,7 +46,7 @@ class Acceptance(unittest.TestCase):
 
     def test_policy(self):
         for name, data in p.sources().items():
-            if not name.startswith('Skins/'):
+            if not name.startswith('Skins/') or name in p.LICENSES:
                 continue
             text = data.decode('utf-16' if data.startswith(b'\xff\xfe') else 'ascii')
             self.assertNotRegex(text, r'(?i)demo|fixture|replay|https?:|os\.execute|\bio\.|loadfile|require\(|dofile|runcommand|webparser|recorded|!write|снимок')

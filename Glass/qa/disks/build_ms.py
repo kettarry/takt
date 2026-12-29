@@ -38,7 +38,7 @@ for w,a,top,step,base in [(256,12,43,103,250),(224,9,32,94,36)]:
             Shape2=f'Rectangle {x},{pos(b,32)},{span},7,4 | Fill Color FFFFFF25 | StrokeWidth 0')
         for j,sx in enumerate(bounds[1:3],3):
             c['Panel'+i][f'Shape{j}']=f'Line {sx},{pos(b+11,40)},{sx},{pos(b+43,68)} | Stroke Color FFFFFF30'
-        c['Bar'+i].update(X=str(x),Y=str(pos(b,32)),W=str(span),H='7',ToolTipText='Полоса показывает свободное место.')
+        c['Bar'+i].update(X=str(x),Y=str(pos(b,32)),W=str(span),H='7',ToolTipText='Полоса показывает занятое место.')
         move('Letter'+i,x,pos(y+22,16),18);move('Temp'+i,r,pos(y+22,16))
         move('Caption'+i,x+23,pos(y+13,8));move('Space'+i,x+23,pos(y+30,24),14)
         c['Space'+i]['StringAlign']='LeftCenter'
