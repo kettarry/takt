@@ -15,12 +15,12 @@ from test_ms import feed, fixture
 
 class Acceptance(unittest.TestCase):
     def test_release(self):
-        path = p.HERE / 'dist/Takt-Glass-0.1.0-alpha.2.rmskin'
+        path = p.HERE / 'dist/Takt-Glass-0.1.0-alpha.3.rmskin'
         self.assertEqual(p.OUT, path)
         blob = path.read_bytes()
         p.verify(blob)
         self.assertEqual(hashlib.sha256(blob).hexdigest(),
-                         'be17ef76c22e72f28653ff9e70f8468ca219c20cfe1c1cd9cd50da5fb7c7d7a3')
+                         '5a4d8f4fd345164ee734fbf7c799c155aa17ad5a68e14089f9735f7734815283')
         with zipfile.ZipFile(path) as archive:
             self.assertEqual(archive.namelist(), list(p.sources()))
             for name, source in p.source_paths().items():
@@ -37,7 +37,7 @@ class Acceptance(unittest.TestCase):
     def test_grid(self):
         files = p.sources()
         rows = [('CPU', 'Clock'), ('GPU', 'Network'), ('Memory', 'Processes'), ('Disks', 'Cooling')]
-        for width, heights in [(256, (276, 282, 228, 254)), (224, (248, 256, 216, 224))]:
+        for width, heights in [(256, (250,) * 4), (224, (248, 256, 216, 224))]:
             boxes = {}
             y = 0
             for row, expected in zip(rows, heights, strict=True):
@@ -50,12 +50,19 @@ class Acceptance(unittest.TestCase):
                     w = int(rm.get('SkinWidth') or cfg['Glass']['W'])
                     h = rm.get('SkinHeight') or cfg['Glass']['H']
                     # Synthetic maximum for this grid: two disks, loop visible.
-                    if name == 'Disks':
+                    if name == 'Disks' and width == 224:
                         a, b = re.fullmatch(r'\((\d+)\+#Count#\*(\d+)\)', h).groups()
                         h = int(a) + 2 * int(b)
-                    if name == 'Cooling':
+                    if name == 'Cooling' and width == 224:
                         a, b = re.fullmatch(r'\((\d+)\+(\d+)\*#ShowLoop#\)', h).groups()
                         h = int(a) + int(b)
+                    if width == 256:
+                        self.assertEqual(rm.get('SkinHeight'), '250', name)
+                        self.assertEqual(cfg['Glass']['H'], '250', name)
+                        if name in ('CPU', 'GPU'):
+                            for i, x in enumerate((66, 190), 10):
+                                self.assertTrue(cfg['Glass'][f'Shape{i}'].startswith(
+                                    f'Ellipse {x},69,35 | StrokeWidth 4 |'))
                     self.assertEqual((w, int(h)), (width, expected), name)
                     boxes[name] = (column * (width + 10), y, w, int(h))
                 y += expected + 10

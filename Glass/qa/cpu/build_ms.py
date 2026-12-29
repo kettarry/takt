@@ -12,7 +12,7 @@ def generate(kind,w):
     c=ConfigParser(interpolation=None);c.optionxform=str
     c.read(folder/f'{kind}-320.ini',encoding='utf-16')
     if w==256:
-        h,p,x,y,r,b,px,head,top,stat,dy=(276 if cpu else 282),12,66,77,40.5,5,30,20,125,192 if cpu else 199,10
+        h,p,x,y,r,b,px,head,top,stat,dy=250,12,66,69,35,4,26,20,110,176,8
     else:
         h,p,x,y,r,b,px,head,top,stat,dy=(248 if cpu else 256),9,57,68,35,4,26,18,109,175 if cpu else 184,8
     margin=p+6
@@ -28,7 +28,7 @@ def generate(kind,w):
         if c[m].get('Meter')=='String':put(m,FontSize=9.75)
     glass=c['Glass']
     glass['Shape']=f'Rectangle 1,1,{w-2},{h-2},15 | Fill LinearGradient Tint | StrokeWidth 1 | Stroke Color FFFFFF45'
-    glass['Shape2']=f'Rectangle {p},{top},{w-2*p},{62 if cpu else 70},9 | StrokeWidth 0 | Fill Color 050A124D'
+    glass['Shape2']=f'Rectangle {p},{top},{w-2*p},{62 if cpu or w==256 else 70},9 | StrokeWidth 0 | Fill Color 050A124D'
     glass['Shape3']=f'Rectangle {p},{stat},{w-2*p},{dy*2+12},12 | StrokeWidth 0 | Fill Color 050A124D'
     glass['Shape12']=f'Line 20,2,{w-20},2 | Stroke Color FFFFFF18'
     for i in range(3):
@@ -53,9 +53,9 @@ def generate(kind,w):
         for i in range(1,9):put(f'Row{i}',X=margin,FontColor='9CE3F2')
         for i in range(1,33):put(f'Cell{i}',FontSize=9 if w==256 else 8.25)
     else:
-        bar=146 if w==256 else 131
+        bar=129 if w==256 else 131
         glass['Shape13']=f'Rectangle {margin},{bar},{w-2*margin},7,4 | StrokeWidth 0 | Fill Color FFFFFF26'
-        for m,cy in [('Memory',bar-10),('Hot',bar+18),('Fans',bar+37)]:
+        for m,cy in [('Memory',bar-10),('Hot',bar+17 if w==256 else bar+18),('Fans',bar+34 if w==256 else bar+37)]:
             put(m+'Label',X=margin,Y=cy,FontWeight=400)
             put(m,X=w-margin,Y=cy,FontSize=10.5)
     with (folder/f'{kind}-{w}.ini').open('w',encoding='utf-16') as f:c.write(f,space_around_delimiters=False)

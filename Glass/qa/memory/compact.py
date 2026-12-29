@@ -43,6 +43,6 @@ def build(w,h,a,title,labels,big,px,bar,panel,history,base,plot):
 
 
 if __name__=='__main__':
-    build(256,228,12,20,47,69,26,91,112,176,216,30)
+    build(256,250,12,20,47,69,26,91,116,185,238,43)
     build(224,216,9,18,43,64,23,85,106,169,205,26)
     (res/'Memory.lua').write_text((here/'Memory.lua').read_text('utf8'),'utf-16')

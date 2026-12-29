@@ -11,9 +11,9 @@ import struct
 import zipfile
 
 HERE = Path(__file__).resolve().parent
-OUT = HERE / 'dist' / 'Takt-Glass-0.1.0-alpha.2.rmskin'
+OUT = HERE / 'dist' / 'Takt-Glass-0.1.0-alpha.3.rmskin'
 RES = 'Skins/Takt/@Resources/Glass/'
-META = ('[rmskin]\r\nName=Takt Glass\r\nAuthor=Takt\r\nVersion=0.1.0-alpha.2\r\n'
+META = ('[rmskin]\r\nName=Takt Glass\r\nAuthor=Takt\r\nVersion=0.1.0-alpha.3\r\n'
         'MinimumRainmeter=5.0.0\r\n').encode('utf-16')
 OVER = {'CPU/Snapshot.inc':'CPU-Snapshot.inc', 'GPU/Snapshot.inc':'Snapshot.inc',
         'Processes/Snapshot.inc':'Processes-Snapshot.inc', 'Network/Daily.inc':'Network-Daily.inc',
@@ -159,7 +159,7 @@ def check_skin(files):
     if seen != set(text):
         raise ValueError('orphan resource')
     # Freeze all source bytes, including bindings and settings, for this alpha.
-    if h.hexdigest() != 'c8baa0f5ac06328c344e47d5e619a1b8b016da1b93ae94e10b97d90952ab8782':
+    if h.hexdigest() != '90340caaaf763d91c105b2e246774692a7b4cd319c102bdda7a9c68ef369ba41':
         raise ValueError('unreviewed skin snapshot')
 
 

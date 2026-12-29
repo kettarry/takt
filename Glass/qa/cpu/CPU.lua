@@ -28,7 +28,7 @@ function Initialize()
 end
 local function dial(i,name,x,n,unit,color)
     local y,r,b=118,62,8
-    if w==256 then y,r,b=77,40.5,5 elseif w==224 then y,r,b=68,35,4 end
+    if w==256 then y,r,b=69,35,4 elseif w==224 then y,r,b=68,35,4 end
     set(name,'Text',(n and round(n) or '—')..(w<320 and '' or ' ')..unit)
     local stroke=' | Fill Color 00000000 | StrokeWidth '..b..' | Stroke Color '..color
     local function num(v) return (tostring(v):gsub(',','.')) end
@@ -47,7 +47,7 @@ local function plot(now,base)
         local v=history[t]
         if v then
             local x=pad+round((t-now+60)*(w-2*pad)/60)
-            local y=base-round(v*(w==256 and .20 or w==224 and .16 or .32))
+            local y=base-round(v*(w<320 and .16 or .32))
             index=index+1
             local s=px and fmt('Line %d,%d,%d,%d | StrokeWidth 2 | Stroke Color ',px,py,x,y) or fmt('Ellipse %d,%d,1 | StrokeWidth 0 | Fill Color ',x,y)
             shape('Plot',index,s..ice)
@@ -83,7 +83,7 @@ local function grid(cores)
     local count=#cores
     local small=w<320
     local capacity=small and 16 or 32
-    local top=w==256 and 125 or 109
+    local top=w==256 and 110 or 109
     local paged=count>capacity
     page=math.max(0,math.min(page,math.ceil(count/capacity)-1))
     local first,stop=page*capacity+1,math.min(count,(page+1)*capacity)
@@ -168,15 +168,15 @@ end
 local function layout(bottom)
     if w<320 then
         local medium=w==256
-        local top=medium and 125 or 109
-        local h=bottom+(medium and 89 or 77)
-        local base=h-(medium and 10 or 8)
-        local dy=medium and 10 or 8
+        local top=medium and 110 or 109
+        local h=medium and 250 or 248
+        local base=h-8
+        local dy=8
         for _,m in ipairs({'Glass','Bars','Plot'}) do set(m,'H',h) end
         shape('Glass',1,fmt('Rectangle 1,1,%d,%d,15 | Fill LinearGradient Tint | StrokeWidth 1 | Stroke Color FFFFFF45',w-2,h-2))
         shape('Glass',2,rect(pad,top,w-2*pad,bottom-top,9,'050A124D'))
-        shape('Glass',3,rect(pad,bottom+(medium and 5 or 4),w-2*pad,medium and 32 or 28,12,'050A124D'))
-        for _,m in ipairs({'Power','Clock'}) do set(m,'Y',bottom+(medium and 21 or 18)) end
+        shape('Glass',3,rect(pad,bottom+4,w-2*pad,28,12,'050A124D'))
+        for _,m in ipairs({'Power','Clock'}) do set(m,'Y',bottom+18) end
         for _,m in ipairs({'History','Scale'}) do set(m,'Y',base-2*dy-9) end
         for i=0,2 do
             local y=base-i*dy

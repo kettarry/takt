@@ -4,7 +4,7 @@ from draw import render
 
 class Compact(unittest.TestCase):
     def test_sizes(self):
-        for w,h,step in [(256,254,103),(224,224,94)]:
+        for w,h,step in [(256,250,0),(224,224,94)]:
             with self.subTest(width=w):
                 for n in (1,2,3):
                     m=disk.Disks();m.setUp();c=m.load(w,n)

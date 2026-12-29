@@ -2,7 +2,7 @@
 
 Takt Glass is a set of eight desktop widgets for Rainmeter 5 on Windows. The widget interface is in Russian. You can load each widget separately and choose a width of 224, 256, 320, or 400 pixels.
 
-<img src="docs/preview.png" width="650" alt="CPU load by core, a clock and calendar, memory usage, and a process ranking with sample data">
+<img src="docs/preview.png" width="550" alt="CPU and GPU load, memory usage and a process ranking in a two-column grid with sample data">
 
 *Offline demo of four 256 px widgets. All readings and process names are examples.*
 
@@ -10,7 +10,7 @@ Takt Glass is a set of eight desktop widgets for Rainmeter 5 on Windows. The wid
 
 Install [Rainmeter 5](https://www.rainmeter.net/) first. To get the installer, open a successful **main** run in [Windows package](https://github.com/kettarry/takt/actions/workflows/windows.yml?query=branch%3Amain), download the **Takt-Glass** artifact and unzip it. GitHub requires a signed-in account for artifact downloads. You can also [build from source](#build-from-source).
 
-1. Double-click `Takt-Glass-0.1.0-alpha.2.rmskin` in `dist/`.
+1. Double-click `Takt-Glass-0.1.0-alpha.3.rmskin` in `dist/`.
 2. In Rainmeter Skin Installer, keep the skins and the `Takt.dll` plugin selected. Click **Install**.
 3. Open **Manage > Skins** in Rainmeter. Expand **Takt > Glass**.
 4. Open a widget folder and select one `.ini` file. For example, `CPU-256.ini` gives you a 256 px CPU widget.
@@ -31,14 +31,14 @@ Install [Rainmeter 5](https://www.rainmeter.net/) first. To get the installer, o
 
 ## Set up your desktop
 
-For two columns, try the 256 px variants with 10 px gaps. Put CPU, GPU, Memory and Disks on the left, and Clock, Network, Processes and Cooling on the right. Turn off **Snap to edges** if Rainmeter closes the gaps. Save the arrangement under **Manage > Layouts**.
+Every 256 px widget is 250 px tall, including Disks with one to three volumes and Cooling with the loop hidden. Arrange them in any order. With 10 px gaps, a two-column grid of eight widgets measures 522 × 1030 px before display scaling. Turn off **Snap to edges** if Rainmeter closes the gaps. Save the arrangement under **Manage > Layouts**.
 
 The following files are under `Takt/@Resources/Glass/` in your Rainmeter skins folder. Edit them with a Unicode-aware editor, keep their encoding and refresh the affected widget. Back up changes before reinstalling.
 
 - `Network/Settings.inc`: set `Link` to the Windows adapter name, such as `Wi-Fi` or `Ethernet`. Leave `PingTarget` empty to disable ping. If set, Rainmeter pings that host every ten seconds using the system route. Daily totals include LAN traffic and are stored locally under `%LOCALAPPDATA%\Takt`.
 - `Disks/Settings.inc`: set `Count` to 1, 2 or 3 and enter the corresponding local drive letters in `Volume1` through `Volume3`. The defaults are `C:` and `D:`.
 
-## Sensor limits in 0.1.0-alpha.2
+## Sensor limits in 0.1.0-alpha.3
 
 **Cooling does not read all-in-one (AIO) liquid coolers.** Coolant temperature, pump and fan speeds, controller channels, motherboard temperature, and VRM temperature show dashes. A dash means no reading, not zero.
 

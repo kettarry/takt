@@ -8,6 +8,7 @@ skins=root/'Glass/Clock'
 def build(w,h,pad,hm,sec,cy,rule,weekday,step,line):
     p=configparser.ConfigParser(interpolation=None); p.optionxform=str
     p.read(skins/'Clock-320.ini',encoding='utf-16')
+    if w==256:p['Rainmeter'].update(SkinWidth=str(w),SkinHeight=str(h),DynamicWindowSize='0')
     right=w-pad
     pitch=(right-pad)/7
     def setm(name,**changes):
@@ -35,5 +36,5 @@ def build(w,h,pad,hm,sec,cy,rule,weekday,step,line):
 
 if __name__=='__main__':
     (root/'@Resources/Glass/Clock/Clock.lua').write_text((here/'Clock.lua').read_text('utf8'),encoding='utf-16')
-    build(256,276,12,42,108,54,98,114,24,22)
+    build(256,250,12,42,108,51,94,106,21,20)
     build(224,248,9,36,92,57,108,122,18,17)

@@ -73,7 +73,7 @@ class Test(unittest.TestCase):
             self.assertIn('по именам',g.o.Mode.Text)
         self.assertEqual(fonts[0],fonts[1])
     def test_compact_layout(self):
-        for w,h,p,gap,line in [(256,228,12,7,16),(224,216,9,6,15)]:
+        for w,h,p,gap,line in [(256,250,12,11,16),(224,216,9,6,15)]:
             with self.subTest(w=w):
                 c=ini(w); g=context(w); g.Update()
                 self.assertEqual((c['Rainmeter'].getint('SkinWidth'),c['Rainmeter'].getint('SkinHeight')),(w,h))
