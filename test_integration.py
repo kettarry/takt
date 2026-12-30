@@ -22,7 +22,15 @@ class Acceptance(unittest.TestCase):
         intro = (p.HERE / 'README.md').read_text('utf-8').split('## Widget folders')[0]
         url = f'https://github.com/kettarry/takt/releases/latest/download/{p.OUT.name}'
         self.assertIn(f']({url})', intro.split('<img')[0])
-        self.assertNotRegex(intro, r'(?i)artifact|/actions/|dist/|unzip')
+        # Only the CI status badge may link to Actions, never the download instructions.
+        ci_badge = (
+            '[![CI](https://img.shields.io/github/actions/workflow/status/'
+            'kettarry/takt/ci.yml?branch=main&label=CI&style=flat)]'
+            '(https://github.com/kettarry/takt/actions/workflows/ci.yml?query=branch%3Amain)'
+        )
+        self.assertIn(ci_badge, intro.splitlines())
+        instructions = intro.replace(ci_badge, '', 1)
+        self.assertNotRegex(instructions, r'(?i)artifact|/actions/|dist/|unzip')
         notes = (p.HERE / f'docs/releases/{tag}.md').read_text('utf-8').strip()
         self.assertGreaterEqual(len(notes.encode()), 200)
         self.assertIn(p.OUT.name, notes)
