@@ -2,6 +2,10 @@
 
 ![Takt Glass · Виджеты мониторинга для Rainmeter в Windows](docs/media/banner.svg)
 
+[![Latest release](https://img.shields.io/github/v/release/kettarry/takt?display_name=tag&sort=date&style=flat)](https://github.com/kettarry/takt/releases/latest)
+[![CI](https://img.shields.io/github/actions/workflow/status/kettarry/takt/ci.yml?branch=main&label=CI&style=flat)](https://github.com/kettarry/takt/actions/workflows/ci.yml?query=branch%3Amain)
+[![License](https://img.shields.io/github/license/kettarry/takt?style=flat)](LICENSE)
+
 [English](README.md) · **Русский** | **[Скачать .rmskin](https://github.com/kettarry/takt/releases/latest/download/Takt-Glass.rmskin)** · [Виджеты](docs/guide.ru.md) · [Релизы](https://github.com/kettarry/takt/releases) · [Сообщить о проблеме](https://github.com/kettarry/takt/issues/new/choose)
 
 Проверьте, какой процесс нагружает процессор и как греется видеокарта во время игры. Оставьте на рабочем столе только нужные виджеты или соберите все восемь в сетку.

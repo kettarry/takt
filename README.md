@@ -2,6 +2,10 @@
 
 ![Takt Glass · Desktop monitoring for Rainmeter on Windows](docs/media/banner.svg)
 
+[![Latest release](https://img.shields.io/github/v/release/kettarry/takt?display_name=tag&sort=date&style=flat)](https://github.com/kettarry/takt/releases/latest)
+[![CI](https://img.shields.io/github/actions/workflow/status/kettarry/takt/ci.yml?branch=main&label=CI&style=flat)](https://github.com/kettarry/takt/actions/workflows/ci.yml?query=branch%3Amain)
+[![License](https://img.shields.io/github/license/kettarry/takt?style=flat)](LICENSE)
+
 **English** · [Русский](README.ru.md) | **[Download .rmskin](https://github.com/kettarry/takt/releases/latest/download/Takt-Glass.rmskin)** · [Widget guide](docs/guide.md) · [Releases](https://github.com/kettarry/takt/releases) · [Report an issue](https://github.com/kettarry/takt/issues/new/choose)
 
 See which process is using your CPU or how hot your GPU gets while you play. Keep just the widgets you need on your desktop, or line up all eight in a grid.
