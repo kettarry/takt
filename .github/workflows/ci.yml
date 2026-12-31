@@ -13,9 +13,17 @@ jobs:
     name: CI gate
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      docs_only: ${{ steps.scope.outputs.docs_only }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: ./.github/actions/shared-ci
+      - id: scope
+        uses: ./.github/actions/shared-ci
+      - name: Check documentation and tracked files without building the installer
+        if: steps.scope.outputs.docs_only == 'true'
+        run: |
+          git ls-files -z | python3 -B check_sources.py
+          python3 -B -m unittest test_integration.Acceptance.test_docs
