@@ -10,11 +10,10 @@ import zipfile
 import package as p
 
 sys.path.insert(0, str(p.HERE / 'Glass/qa/cpu'))
-from test_ms import feed, fixture
 
 
 class Acceptance(unittest.TestCase):
-    def test_install(self):
+    def test_docs(self):
         version = re.search(r'(?m)^Version=([^\r\n]+)', p.META.decode('utf-16'))[1]
         tag = 'v' + version
         self.assertRegex(version, r'^\d+\.\d+\.\d+$')
@@ -34,9 +33,11 @@ class Acceptance(unittest.TestCase):
         notes = (p.HERE / f'docs/releases/{tag}.md').read_text('utf-8').strip()
         self.assertGreaterEqual(len(notes.encode()), 200)
         self.assertIn(p.OUT.name, notes)
+        self.assertIn('CPU-256.ini', intro)
+
+    def test_install(self):
         with zipfile.ZipFile(p.OUT) as archive:
             self.assertIn('Skins/Takt/Glass/CPU/CPU-256.ini', archive.namelist())
-            self.assertIn('CPU-256.ini', intro)
             for path in [p.HERE / 'LICENSE', *(p.HERE / 'notices').glob('*.txt')]:
                 self.assertEqual(archive.read(p.RES + 'Licenses/' + path.name), path.read_bytes())
 
@@ -103,6 +104,8 @@ class Acceptance(unittest.TestCase):
             self.assertTrue(x + w <= u or u + s <= x or y + h <= v or v + t <= y, (a, b))
 
     def check_transitions(self, width, height, boxes):
+        from test_ms import feed, fixture
+
         cpu = fixture('CPU', width)
         checks = 0
 
